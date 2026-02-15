@@ -7,6 +7,7 @@ API_KEY = 'API KEY'  # Replace with your OpenWeatherMap API key
 BASE_URL = 'http://api.openweathermap.org/data/2.5/weather'
 FAVIOURITE_CITIES = 'favourite_cities.json'
 
+# Function to get weather emoji based on weather condition ID
 def get_weather_emoji(weather_id):
    if weather_id < 300:
         return '⛈️'  # Thunderstorm
@@ -20,7 +21,7 @@ def get_weather_emoji(weather_id):
         return '☀️'  # Clear)
    else:
         return '☁️'  # Clouds
-   
+# Function to load favourite cities from a JSON file  
 def load_favourite_cities():
     try:
         with open(FAVIOURITE_CITIES, 'r') as f:
@@ -33,6 +34,7 @@ def load_favourite_cities():
     
 favorites = load_favourite_cities()
 
+# Function to save favourite cities to a JSON file
 def save_favourite_cities(favourite_cities):
     try:
         with open(FAVIOURITE_CITIES, 'w') as f:
@@ -50,7 +52,7 @@ print(' - "favourites_cities" to view your list of favourite cities.')
 print(' - "add_favourite" to add a city to your favourites list.')
 print(' - "remove_favourite" to remove a city from your favourites list.')
 
-
+# Main loop to interact with the user
 while True:
     city = input('\nEnter the city name (e.g., London,UK): ')
     if city.lower() == 'quit':
@@ -91,14 +93,14 @@ while True:
     if not city:
         print(Fore.RED + 'Please enter a valid city name.' + Style.RESET_ALL)
         continue
-
+ # Construct the API URL with the city name and API key
     url = f"{BASE_URL}?q={city}&appid={API_KEY}&units=metric"
 
     response = requests.get(url)
-
+# Check if the API request was successful
     if response.status_code == 200:
         data = response.json()
-
+# Extract relevant weather information from the API response
         temperature = data['main']['temp']
         description = data['weather'][0]['description']
         humidity = data['main']['humidity']
@@ -106,7 +108,7 @@ while True:
         weather_id = data['weather'][0]['id']
         emoji = get_weather_emoji(weather_id)
 
-
+# Display the weather information to the user
 
         print(Fore.GREEN + Style.BRIGHT + f"Weather in {city}:" + Style.RESET_ALL)
         print(f"Temperature: {temperature}°C")
@@ -115,7 +117,7 @@ while True:
         print(f"Humidity: {humidity}%\n")
 
 
-
+ # Ask the user if they want to add the city to their favourites list
         add_fav = input('Do you want to add this city to your favourites? (yes/no): ')
         if add_fav.lower() == 'yes':
             if city not in favorites:
@@ -133,5 +135,6 @@ while True:
         
     else:
         print(Fore.RED + "City not found. Please check the name and try again." + Style.RESET_ALL)
+
 
        
